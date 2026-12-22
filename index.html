@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11101a">
+<title>Quarto 404 — Online</title>
+<style>
+:root{color-scheme:dark;--bg:#11101a;--panel:#1b1927;--panel2:#242135;--line:#37324c;--text:#f2effa;--muted:#aaa3bd;--purple:#8e7be8;--pink:#d96891;--green:#71d6a0;--gold:#f3c477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#292044 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px 15px;cursor:pointer}button:hover{border-color:var(--purple)}button:disabled{opacity:.45;cursor:not-allowed}input{width:100%;background:#12111b;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}input:focus{border-color:var(--purple)}.hidden{display:none!important}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#171522eF;position:sticky;top:0;z-index:2}.logo{font-weight:900;letter-spacing:2px}.logo span{color:var(--pink)}#net{font-size:12px;color:var(--muted)}
+main{max-width:1050px;margin:auto;padding:22px 14px 45px}.page{max-width:720px;margin:5vh auto}.panel{background:#1b1927ed;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0004}
+h1{font-size:clamp(26px,5vw,39px);letter-spacing:1.5px;margin:0 0 8px;background:linear-gradient(90deg,#a394fa,#e978a1);background-clip:text;color:transparent}h2{font-size:17px;margin:0 0 12px}p{color:#c9c3d8;line-height:1.6}.muted{font-size:13px;color:var(--muted)}.stack{display:grid;gap:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted)}.primary{background:linear-gradient(110deg,#705fc9,#a34f83);border:0;font-weight:750}.wide{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.char{background:var(--panel2);text-align:left;border-radius:13px;padding:14px}.char.sel{border:2px solid var(--purple)}.char .emoji{font-size:26px}.char b{display:block;margin:5px 0}.char small{color:var(--muted);line-height:1.4}.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:12px}.side,.center{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.person{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #302b40}.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}.person small{display:block;color:var(--muted)}.person strong{font-size:13px}.pill{font-size:11px;background:#302947;color:#d2c7ff;border-radius:30px;padding:4px 8px}.feed{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}.bubble{background:#252137;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.bubble.sys{background:#1d263b;color:#b5ceff}.bubble.clue{background:#1d3026;color:#9ae7b5}.bubble.chat{border-left:3px solid var(--purple)}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.actions button{flex:1 1 105px;padding:10px}.chatline{display:flex;gap:7px;margin-top:9px}.chatline input{flex:1;min-width:0}.chatline button{flex:0 0 auto}.bar{height:5px;background:#363047;border-radius:5px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--purple)}.note{background:#252137;padding:11px;border-radius:11px;font-size:12px;color:#c9c3d8;line-height:1.5}.rank{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #302b40;font-size:12px}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2d2840;border:1px solid var(--line);border-radius:10px;padding:10px 15px;z-index:5;max-width:90%;font-size:13px}
+@media(max-width:800px){.layout{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1}.side:last-child{grid-column:2}.side:first-child{grid-column:1}}
+@media(max-width:540px){main{padding:12px 9px 30px}.panel{padding:16px}.layout{grid-template-columns:1fr}.center,.side,.side:last-child{grid-column:1;grid-row:auto}.feed{height:245px}.cards{grid-template-columns:1fr 1fr}header{padding:0 11px}}
+</style>
+</head>
+<body>
+<header><div class="logo">QUARTO <span>404</span></div><div id="net">● A ligar...</div></header>
+<main>
+<section id="home" class="page panel stack">
+ <div><h1>ESCAPE & DESTINO</h1><p>Entra numa sala, reúne a tua equipa e descobre como escapar.</p></div>
+ <div class="field"><label>Nome de jogador (não uses o teu nome completo)</label><input id="nickname" maxlength="18" autocomplete="nickname" placeholder="Escolhe um nome"></div>
+ <div class="two"><button id="create" class="primary">Criar sala</button><button id="toggleJoin">Entrar numa sala</button></div>
+ <div id="joinArea" class="stack hidden"><div class="field"><label>Código da sala</label><input id="codeInput" maxlength="6" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase"></div><button id="join" class="primary">Entrar</button></div>
+ <div class="note">Para jogar online, este site tem de estar publicado num servidor com HTTPS. Não partilhes o código da sala publicamente. Não introduzas moradas, números de telefone ou palavras-passe no chat.</div>
+ <div class="muted">Sem conta pessoal. O nome escolhido é usado apenas na partida. O resumo de pontuação pode ser guardado neste navegador.</div>
+</section>
+<section id="choose" class="page panel stack hidden">
+ <div><h1>Escolhe a tua personagem</h1><p>Escolhe uma personagem para esta partida.</p></div>
+ <div id="charList" class="cards"></div><button id="confirm" class="primary wide">Confirmar escolha</button>
+</section>
+<section id="lobby" class="page panel stack hidden">
+ <div class="row"><div><h1>SALA <span id="roomCode"></span></h1><p class="muted">Partilha o código apenas com quem convidaste.</p></div><button id="copy">Copiar código</button></div>
+ <div id="lobbyList"></div><div class="note" id="lobbyNote">À espera de jogadores.</div>
+ <div class="row"><button id="ready" class="primary">Estou pronto</button><button id="start" class="hidden">Iniciar partida</button><button id="leave">Sair</button></div>
+</section>
+<section id="game" class="hidden">
+ <div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h1>QUARTO 404</h1><div class="muted">Sala <b id="activeCode"></b> · <span id="turns">0</span> acções</div></div><span class="pill" id="gameStatus">Em jogo</span></div>
+ <div class="layout">
+  <aside class="side"><h2>Jogadores</h2><div id="players"></div><h2 style="margin-top:18px">Classificação</h2><div id="ranking"></div></aside>
+  <section class="center"><h2>Conversa da sala</h2><div id="feed" class="feed" aria-live="polite"></div><div id="actions" class="actions"></div><div class="chatline"><input id="chatText" maxlength="240" placeholder="Mensagem (máx. 240 caracteres)" autocomplete="off"><button id="send">Enviar</button></div></section>
+  <aside class="side"><h2>Inventário</h2><div id="inventory" class="muted">Vazio</div><h2 style="margin-top:18px">Pistas</h2><div id="clues" class="muted">0 / 3</div><h2 style="margin-top:18px">Afinidade</h2><div id="affinity" class="muted">Ainda sem interacções</div><button id="save" class="wide" style="margin-top:16px">Guardar resumo</button><button id="exit" class="wide" style="margin-top:8px">Sair da sala</button></aside>
+ </div>
+</section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const characters={
+ lara:{name:'Lara',role:'Jornalista',emoji:'📰',color:'#e0537c',desc:'Curiosa e persuasiva.',stats:{Força:4,Carisma:9,Inteligência:6,Sorte:5}},
+ kiko:{name:'Kiko',role:'Ex-militar',emoji:'🎖️',color:'#4a9d7f',desc:'Forte e directa.',stats:{Força:9,Carisma:4,Inteligência:5,Sorte:4}},
+ nuno:{name:'Nuno',role:'Hacker',emoji:'💻',color:'#5b8def',desc:'Analítico e estratégico.',stats:{Força:3,Carisma:5,Inteligência:9,Sorte:5}},
+ sofia:{name:'Sofia',role:'Atriz',emoji:'🎭',color:'#c07ae0',desc:'Carismática e sortuda.',stats:{Força:4,Carisma:8,Inteligência:5,Sorte:9}}
+};
+let socket=null,room='',playerId='',character='lara',snapshot=null,selectedReady=false,toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2800)}
+function screen(id){['home','choose','lobby','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function emitAck(name,data){return new Promise(resolve=>socket.emit(name,data,r=>resolve(r||{ok:false,message:'O servidor não respondeu.'})))}
+function connect(){if(socket?.connected)return;socket=io({transports:['websocket','polling'],timeout:10000});socket.on('connect',()=>{$('net').textContent='● Ligado';$('net').style.color='var(--green)'});socket.on('disconnect',()=>{$('net').textContent='● Ligação interrompida';$('net').style.color='#ed8888'});socket.on('connect_error',()=>toast('Não foi possível ligar ao servidor.'));socket.on('notice',m=>toast(m));socket.on('roomState',s=>{snapshot=s;renderState()});socket.on('feed',m=>addFeed(m.text,m.kind));}
+function addFeed(text,kind='sys'){const d=document.createElement('div');d.className='bubble '+kind;d.textContent=text;$('feed').appendChild(d);$('feed').scrollTop=$('feed').scrollHeight}
+function makeCharCards(){ $('charList').replaceChildren();Object.entries(characters).forEach(([id,c])=>{const b=document.createElement('button');b.className='char'+(character===id?' sel':'');const e=document.createElement('span');e.className='emoji';e.textContent=c.emoji;const n=document.createElement('b');n.textContent=c.name;const sm=document.createElement('small');sm.textContent=c.role+' — '+c.desc;b.append(e,n,sm);b.onclick=()=>{character=id;makeCharCards()};$('charList').appendChild(b)})}
+function safePerson(p){const c=characters[p.character]||characters.lara;const d=document.createElement('div');d.className='person';const a=document.createElement('div');a.className='avatar';a.style.background=c.color;a.textContent=c.emoji;const info=document.createElement('div');info.style.flex='1';const name=document.createElement('strong');name.textContent=p.name+(p.id===playerId?' (tu)':'');const sub=document.createElement('small');sub.textContent=c.name+' · '+(p.ready?'Pronto':'A preparar');info.append(name,sub);d.append(a,info);if(p.host){const tag=document.createElement('span');tag.className='pill';tag.textContent='Anfitrião';d.append(tag)}return d}
+function renderState(){if(!snapshot)return;const ps=snapshot.players||[];$('roomCode').textContent=room;$('activeCode').textContent=room;$('lobbyList').replaceChildren(...ps.map(safePerson));$('players').replaceChildren(...ps.map(safePerson));$('lobbyNote').textContent=ps.length+' jogador(es). O anfitrião inicia quando os participantes estiverem prontos.';const mine=ps.find(p=>p.id===playerId);$('ready').textContent=mine?.ready?'Cancelar prontidão':'Estou pronto';$('start').classList.toggle('hidden',!mine?.host);if(snapshot.started){screen('game');renderGame()}else screen('lobby')}
+function renderGame(){const ps=snapshot.players||[];$('turns').textContent=snapshot.turns;$('gameStatus').textContent=snapshot.ended?'Partida terminada':'Em jogo';$('ranking').replaceChildren(...[...ps].sort((a,b)=>b.score-a.score).map((p,i)=>{const d=document.createElement('div');d.className='rank';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.name;const v=document.createElement('b');v.textContent=p.score+' pts';v.style.color='var(--gold)';d.append(n,v);return d}));$('inventory').textContent=(snapshot.inventory||[]).join(', ')||'Vazio';$('clues').textContent=(snapshot.clues||[]).length+' / 3 descobertas';const me=snapshot.players.find(p=>p.id===playerId);$('affinity').textContent=me?me.affinity+'/10':'—';$('actions').replaceChildren();if(snapshot.ended){const msg=document.createElement('div');msg.className='note';msg.textContent='A equipa terminou a partida. O anfitrião pode criar uma nova sala para jogar novamente.';$('actions').append(msg);return}const objects=['Mesa','Estante','Quadro','Tapete','Janela','Cofre','Porta'];const icons=['🪑','📚','🖼️','🟫','🪟','🔐','🚪'];objects.forEach((obj,i)=>{const b=document.createElement('button');b.textContent=icons[i]+' '+obj;b.disabled=obj==='Cofre'&&!snapshot.clues.includes('quadro');b.onclick=()=>socket.emit('examine',{room,object:obj});$('actions').append(b)});ps.filter(p=>p.id!==playerId).forEach(p=>{const b=document.createElement('button');b.textContent='🤝 Apoiar '+p.name;b.onclick=()=>socket.emit('support',{room,target:p.id});$('actions').append(b)})}
+async function create(){connect();const name=$('nickname').value.trim()||'Jogador';const r=await emitAck('createRoom',{name});if(!r.ok)return toast(r.message);room=r.code;playerId=r.playerId;makeCharCards();screen('choose')}
+async function join(){connect();const name=$('nickname').value.trim()||'Jogador',code=$('codeInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return toast('Introduz um código de 6 caracteres.');const r=await emitAck('joinRoom',{name,code});if(!r.ok)return toast(r.message);room=r.code;playerId=r.playerId;makeCharCards();screen('choose')}
+$('create').onclick=create;$('toggleJoin').onclick=()=>$('joinArea').classList.toggle('hidden');$('join').onclick=join;$('confirm').onclick=async()=>{const r=await emitAck('chooseCharacter',{room,character});if(!r.ok)toast(r.message)};$('ready').onclick=()=>socket.emit('ready',{room});$('start').onclick=()=>socket.emit('start',{room});$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Código copiado.')}catch{toast('Código da sala: '+room)}};$('leave').onclick=$('exit').onclick=()=>{socket?.emit('leave',{room});room='';snapshot=null;screen('home')};$('send').onclick=sendChat;$('chatText').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});function sendChat(){const t=$('chatText').value.trim();if(!t)return;socket.emit('chat',{room,text:t});$('chatText').value=''}$('save').onclick=()=>{if(!snapshot)return;const me=snapshot.players.find(p=>p.id===playerId);const data={room,character,score:me?.score||0,affinity:me?.affinity||0,turns:snapshot.turns,savedAt:new Date().toISOString()};localStorage.setItem('q404-summary-'+room,JSON.stringify(data));toast('Resumo guardado neste dispositivo.')};
+connect();
+})();
+</script>
+</body>
+</html>
