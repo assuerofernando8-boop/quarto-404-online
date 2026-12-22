@@ -1,4 +1,4 @@
-
+<script>
 (()=>{
 'use strict';
 
@@ -20,37 +20,38 @@ let toastTimer = null;
 let busy = false;
 
 function toast(message){
-  $('toast').textContent = message;
-  $('toast').classList.remove('hidden');
+  const el = $('toast');
+  if(!el) return;
+  el.textContent = String(message || 'Ocorreu um erro.');
+  el.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(
-    ()=>$('toast').classList.add('hidden'),3500
-  );
+  toastTimer = setTimeout(()=>el.classList.add('hidden'),3500);
 }
 
 function screen(id){
-  ['home','choose','lobby','game'].forEach(x=>{
-    $(x).classList.toggle('hidden',x!==id);
+  ['home','choose','lobby','game'].forEach(name=>{
+    $(name).classList.toggle('hidden',name!==id);
   });
 }
 
-function updateConnection(text,color){
-  $('net').textContent = '● '+text;
+function updateConnection(message,color){
+  $('net').textContent = '● '+message;
   $('net').style.color = color;
 }
 
 function connect(){
   if(socket) return socket;
 
-  if(typeof io !== 'function'){
-    updateConnection('Erro no sistema','#ed8888');
-    toast('Não foi possível carregar o Socket.IO.');
+  if(typeof window.io !== 'function'){
+    updateConnection('Socket.IO indisponível','#ed8888');
+    toast('O cliente Socket.IO não foi carregado. Verifica o endereço /socket.io/socket.io.js.');
     return null;
   }
 
-  socket = io({
+  socket = window.io({
+    autoConnect:false,
     reconnection:true,
-    reconnectionAttempts:10,
+    reconnectionAttempts:Infinity,
     reconnectionDelay:1000,
     reconnectionDelayMax:5000,
     timeout:15000
@@ -60,15 +61,18 @@ function connect(){
     updateConnection('Ligado','var(--green)');
   });
 
-  socket.on('disconnect',()=>{
+  socket.on('disconnect',reason=>{
     updateConnection('Ligação interrompida','#ed8888');
+    if(reason==='io server disconnect'){
+      toast('O servidor terminou a ligação. Tenta ligar novamente.');
+    }
   });
 
   socket.on('connect_error',()=>{
     updateConnection('A tentar ligar...','#f3c477');
   });
 
-  socket.on('reconnect',()=>{
+  socket.io.on('reconnect',()=>{
     updateConnection('Ligado','var(--green)');
     toast('Ligação recuperada.');
   });
@@ -76,50 +80,58 @@ function connect(){
   socket.on('notice',message=>toast(message));
 
   socket.on('roomState',state=>{
+    if(!state || typeof state!=='object') return;
     snapshot = state;
     renderState();
   });
 
   socket.on('feed',message=>{
-    addFeed(message.text,message.kind);
+    if(message && typeof message.text==='string'){
+      addFeed(message.text,message.kind || 'sys');
+    }
   });
 
+  socket.connect();
   return socket;
 }
 
-async function ensureConnected(){
+function ensureConnected(){
   const s = connect();
 
-  if(!s) throw new Error('Socket.IO não carregou.');
+  if(!s){
+    return Promise.reject(new Error('Socket.IO não está disponível.'));
+  }
 
-  if(s.connected) return;
+  if(s.connected) return Promise.resolve();
 
-  await new Promise((resolve,reject)=>{
-    const timeout = setTimeout(()=>{
-      cleanup();
-      reject(new Error('O servidor demorou a responder. Tenta novamente.'));
-    },20000);
+  return new Promise((resolve,reject)=>{
+    let finished = false;
 
-    function success(){
-      cleanup();
-      resolve();
-    }
-
-    function failure(){
-      cleanup();
-      reject(new Error('Não foi possível ligar ao servidor.'));
-    }
+    const timer = setTimeout(()=>{
+      finish(false,new Error('Não foi possível ligar ao servidor. Tenta novamente.'));
+    },25000);
 
     function cleanup(){
-      clearTimeout(timeout);
-      s.off('connect',success);
-      s.off('connect_error',failure);
+      clearTimeout(timer);
+      s.off('connect',onConnect);
     }
 
-    s.on('connect',success);
-    s.on('connect_error',failure);
+    function finish(ok,error){
+      if(finished) return;
+      finished = true;
+      cleanup();
+      if(ok) resolve();
+      else reject(error);
+    }
 
-    if(s.connected) success();
+    function onConnect(){
+      finish(true);
+    }
+
+    s.on('connect',onConnect);
+
+    if(s.connected) finish(true);
+    else if(!s.active) s.connect();
   });
 }
 
@@ -133,16 +145,19 @@ async function emitAck(event,data){
       if(finished) return;
       finished = true;
       reject(new Error('O servidor não respondeu. Verifica os logs do Render.'));
-    },12000);
+    },15000);
 
     socket.emit(event,data,result=>{
       if(finished) return;
       finished = true;
       clearTimeout(timer);
-      resolve(result || {
-        ok:false,
-        message:'Resposta inválida do servidor.'
-      });
+
+      if(!result || typeof result!=='object'){
+        reject(new Error('O servidor enviou uma resposta inválida.'));
+        return;
+      }
+
+      resolve(result);
     });
   });
 }
@@ -169,10 +184,10 @@ async function perform(action){
   }
 }
 
-function addFeed(text,kind='sys'){
+function addFeed(message,kind='sys'){
   const element = document.createElement('div');
   element.className = 'bubble '+kind;
-  element.textContent = text;
+  element.textContent = message;
   $('feed').appendChild(element);
   $('feed').scrollTop = $('feed').scrollHeight;
 }
@@ -205,8 +220,8 @@ function makeCharCards(){
   });
 }
 
-function safePerson(p){
-  const c = characters[p.character] || characters.lara;
+function safePerson(person){
+  const c = characters[person.character] || characters.lara;
 
   const element = document.createElement('div');
   element.className = 'person';
@@ -220,15 +235,17 @@ function safePerson(p){
   info.style.flex = '1';
 
   const name = document.createElement('strong');
-  name.textContent = p.name+(p.id===playerId?' (tu)':'');
+  name.textContent = (person.name || 'Jogador')+
+    (person.id===playerId?' (tu)':'');
 
   const status = document.createElement('small');
-  status.textContent = c.name+' · '+(p.ready?'Pronto':'A preparar');
+  status.textContent = c.name+' · '+
+    (person.ready?'Pronto':'A preparar');
 
   info.append(name,status);
   element.append(avatar,info);
 
-  if(p.host){
+  if(person.host){
     const tag = document.createElement('span');
     tag.className = 'pill';
     tag.textContent = 'Anfitrião';
@@ -241,7 +258,8 @@ function safePerson(p){
 function renderState(){
   if(!snapshot || !room || !playerId) return;
 
-  const players = snapshot.players || [];
+  const players = Array.isArray(snapshot.players)
+    ? snapshot.players : [];
 
   $('roomCode').textContent = room;
   $('activeCode').textContent = room;
@@ -268,23 +286,29 @@ function renderState(){
 }
 
 function renderGame(){
-  const players = snapshot.players || [];
+  const players = Array.isArray(snapshot.players)
+    ? snapshot.players : [];
 
-  $('turns').textContent = snapshot.turns;
+  const clues = Array.isArray(snapshot.clues)
+    ? snapshot.clues : [];
+
+  $('turns').textContent = snapshot.turns ?? 0;
   $('gameStatus').textContent =
     snapshot.ended?'Partida terminada':'Em jogo';
 
-  const ranking = [...players].sort((a,b)=>b.score-a.score);
+  const ranking = [...players].sort(
+    (a,b)=>(Number(b.score)||0)-(Number(a.score)||0)
+  );
 
-  $('ranking').replaceChildren(...ranking.map((p,i)=>{
+  $('ranking').replaceChildren(...ranking.map((person,index)=>{
     const element = document.createElement('div');
     element.className = 'rank';
 
     const name = document.createElement('span');
-    name.textContent = (i+1)+'. '+p.name;
+    name.textContent = (index+1)+'. '+person.name;
 
     const score = document.createElement('b');
-    score.textContent = p.score+' pts';
+    score.textContent = (Number(person.score)||0)+' pts';
     score.style.color = 'var(--gold)';
 
     element.append(name,score);
@@ -292,21 +316,20 @@ function renderGame(){
   }));
 
   $('inventory').textContent =
-    (snapshot.inventory||[]).join(', ')||'Vazio';
+    (snapshot.inventory||[]).join(', ') || 'Vazio';
 
-  $('clues').textContent =
-    (snapshot.clues||[]).length+' / 3 descobertas';
+  $('clues').textContent = clues.length+' / 3 descobertas';
 
   const me = players.find(p=>p.id===playerId);
+  $('affinity').textContent = me
+    ? (Number(me.affinity)||0)+'/10' : '—';
 
-  $('affinity').textContent = me?me.affinity+'/10':'—';
   $('actions').replaceChildren();
 
   if(snapshot.ended){
     const message = document.createElement('div');
     message.className = 'note';
-    message.textContent =
-      'A equipa conseguiu escapar do Quarto 404!';
+    message.textContent = 'A partida terminou. Obrigado por jogar!';
     $('actions').append(message);
     return;
   }
@@ -324,24 +347,29 @@ function renderGame(){
   objects.forEach(([object,emoji])=>{
     const button = document.createElement('button');
     button.textContent = emoji+' '+object;
-
-    button.disabled =
-      object==='Cofre' &&
-      !(snapshot.clues||[]).includes('quadro');
+    button.disabled = object==='Cofre' && !clues.includes('quadro');
 
     button.onclick = ()=>{
+      if(!socket?.connected){
+        toast('Sem ligação ao servidor.');
+        return;
+      }
       socket.emit('examine',{room,object});
     };
 
     $('actions').append(button);
   });
 
-  players.filter(p=>p.id!==playerId).forEach(p=>{
+  players.filter(p=>p.id!==playerId).forEach(person=>{
     const button = document.createElement('button');
-    button.textContent = '🤝 Apoiar '+p.name;
+    button.textContent = '🤝 Apoiar '+person.name;
 
     button.onclick = ()=>{
-      socket.emit('support',{room,target:p.id});
+      if(!socket?.connected){
+        toast('Sem ligação ao servidor.');
+        return;
+      }
+      socket.emit('support',{room,target:person.id});
     };
 
     $('actions').append(button);
@@ -350,14 +378,20 @@ function renderGame(){
 
 async function create(){
   await perform(async()=>{
-    const name = $('nickname').value.trim()||'Jogador';
-
+    const name = $('nickname').value.trim() || 'Jogador';
     const result = await emitAck('createRoom',{name});
 
-    if(!result.ok) throw new Error(result.message);
+    if(!result.ok){
+      throw new Error(result.message || 'Não foi possível criar a sala.');
+    }
+
+    if(!result.code || !result.playerId){
+      throw new Error('O servidor não enviou os dados da sala.');
+    }
 
     room = result.code;
     playerId = result.playerId;
+    snapshot = null;
 
     makeCharCards();
     screen('choose');
@@ -367,7 +401,7 @@ async function create(){
 
 async function join(){
   await perform(async()=>{
-    const name = $('nickname').value.trim()||'Jogador';
+    const name = $('nickname').value.trim() || 'Jogador';
     const code = $('codeInput').value.trim().toUpperCase();
 
     if(!/^[A-F0-9]{6}$/.test(code)){
@@ -376,10 +410,17 @@ async function join(){
 
     const result = await emitAck('joinRoom',{name,code});
 
-    if(!result.ok) throw new Error(result.message);
+    if(!result.ok){
+      throw new Error(result.message || 'Não foi possível entrar na sala.');
+    }
+
+    if(!result.code || !result.playerId){
+      throw new Error('O servidor não enviou os dados da sala.');
+    }
 
     room = result.code;
     playerId = result.playerId;
+    snapshot = null;
 
     makeCharCards();
     screen('choose');
@@ -394,8 +435,11 @@ async function confirmCharacter(){
       character
     });
 
-    if(!result.ok) toast(result.message);
-    else toast('Personagem escolhida!');
+    if(!result.ok){
+      toast(result.message || 'Não foi possível escolher a personagem.');
+    }else{
+      toast('Personagem escolhida!');
+    }
   }catch(error){
     toast(error.message);
   }
@@ -407,10 +451,10 @@ function sendChat(){
     return;
   }
 
-  const text = $('chatText').value.trim();
-  if(!text) return;
+  const message = $('chatText').value.trim();
+  if(!message) return;
 
-  socket.emit('chat',{room,text});
+  socket.emit('chat',{room,text:message});
   $('chatText').value = '';
 }
 
@@ -457,7 +501,6 @@ $('copy').onclick = async()=>{
 
 $('leave').onclick = leaveRoom;
 $('exit').onclick = leaveRoom;
-
 $('send').onclick = sendChat;
 
 $('chatText').addEventListener('keydown',event=>{
@@ -467,23 +510,26 @@ $('chatText').addEventListener('keydown',event=>{
 $('save').onclick = ()=>{
   if(!snapshot) return;
 
-  const me = snapshot.players.find(p=>p.id===playerId);
+  const me = (snapshot.players||[]).find(p=>p.id===playerId);
 
   const data = {
     room,
     character,
     score:me?.score||0,
     affinity:me?.affinity||0,
-    turns:snapshot.turns,
+    turns:snapshot.turns||0,
     savedAt:new Date().toISOString()
   };
 
-  localStorage.setItem(
-    'q404-summary-'+room,
-    JSON.stringify(data)
-  );
-
-  toast('Resumo guardado neste dispositivo.');
+  try{
+    localStorage.setItem(
+      'q404-summary-'+room,
+      JSON.stringify(data)
+    );
+    toast('Resumo guardado neste dispositivo.');
+  }catch{
+    toast('Não foi possível guardar o resumo.');
+  }
 };
 
 connect();
