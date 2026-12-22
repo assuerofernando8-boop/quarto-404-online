@@ -18,6 +18,11 @@ let character = 'lara';
 let snapshot = null;
 let toastTimer = null;
 let busy = false;
+let onChooseScreen = false;   // ← NOVO: controla ecrã de escolha
+
+// Guardar os labels originais dos botões (para não se perderem no setBusy)
+const createLabel = $('create') ? $('create').textContent : 'Criar sala';
+const joinLabel   = $('join')   ? $('join').textContent   : 'Entrar';
 
 function toast(message){
   const el = $('toast');
@@ -29,8 +34,10 @@ function toast(message){
 }
 
 function screen(id){
+  onChooseScreen = (id === 'choose');   // ← NOVO
   ['home','choose','lobby','game'].forEach(name=>{
-    $(name).classList.toggle('hidden',name!==id);
+    const el = $(name);
+    if(el) el.classList.toggle('hidden',name!==id);
   });
 }
 
@@ -164,10 +171,16 @@ async function emitAck(event,data){
 
 function setBusy(value){
   busy = value;
-  $('create').disabled = value;
-  $('join').disabled = value;
-  $('create').textContent = value?'Aguarda...':'Criar sala';
-  $('join').textContent = value?'Aguarda...':'Entrar';
+  const createEl = $('create');
+  const joinEl   = $('join');
+  if(createEl){
+    createEl.disabled = value;
+    createEl.textContent = value ? 'Aguarda...' : createLabel;
+  }
+  if(joinEl){
+    joinEl.disabled = value;
+    joinEl.textContent = value ? 'Aguarda...' : joinLabel;
+  }
 }
 
 async function perform(action){
@@ -280,7 +293,9 @@ function renderState(){
   if(snapshot.started){
     screen('game');
     renderGame();
-  }else{
+  }else if(!onChooseScreen){
+    // ← CORRIGIDO: não sair do ecrã de escolha enquanto o jogador
+    //   ainda não confirmou a personagem
     screen('lobby');
   }
 }
@@ -439,6 +454,11 @@ async function confirmCharacter(){
       toast(result.message || 'Não foi possível escolher a personagem.');
     }else{
       toast('Personagem escolhida!');
+
+      // ← NOVO: se ainda estamos no ecrã de escolha, avançar para o lobby
+      if(onChooseScreen){
+        screen('lobby');
+      }
     }
   }catch(error){
     toast(error.message);
