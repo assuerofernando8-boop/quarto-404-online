@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape &amp; Match</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ECRÃ 1: ENTRAR -->
+<section id="screen-join" class="screen active">
+  <div class="card join-card">
+    <h1>🚪 Escape &amp; Match</h1>
+    <p class="subtitle">
+      Escolhe a tua personagem, encontra as pistas, sai da sala...
+      e talvez encontres o teu par.
+    </p>
+
+    <input id="inputName" placeholder="O teu nome" maxlength="20" autocomplete="off">
+
+    <div class="row">
+      <button id="btnCreate" class="btn primary">Criar sala</button>
+    </div>
+
+    <div class="divider">ou entra numa sala</div>
+
+    <div class="row">
+      <input id="inputCode" placeholder="Código" maxlength="4" autocomplete="off"
+             style="text-transform:uppercase">
+      <button id="btnJoin" class="btn">Entrar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ECRÃ 2: LOBBY -->
+<section id="screen-lobby" class="screen">
+  <div class="card">
+    <div class="header">
+      <h2>Sala <span id="lobbyCode" class="code"></span></h2>
+      <span class="hint">Partilha o código com os teus amigos</span>
+    </div>
+
+    <h3>Jogadores</h3>
+    <div id="lobbyPlayers" class="players-list"></div>
+
+    <h3>Escolhe a tua personagem</h3>
+    <div id="charGrid" class="char-grid"></div>
+
+    <div class="actions">
+      <button id="btnReady" class="btn primary">✅ Estou pronto</button>
+      <button id="btnStart" class="btn success">🚀 Iniciar jogo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ECRÃ 3: ESCAPE -->
+<section id="screen-escape" class="screen">
+  <div class="card">
+    <h2>🔒 Sala Fechada</h2>
+    <p class="subtitle">
+      Revistem os objetos para encontrar as 4 pistas.
+      Depois insiram o código para abrir a porta.
+    </p>
+
+    <div id="objectsGrid" class="objects-grid"></div>
+
+    <div class="clue-panel">
+      <h3>Pistas encontradas</h3>
+      <div id="clueList" class="clue-list"></div>
+    </div>
+
+    <div class="code-panel">
+      <input id="inputCode2" placeholder="Código (4 dígitos)" maxlength="4"
+             inputmode="numeric" autocomplete="off">
+      <button id="btnSubmitCode" class="btn primary">Abrir porta</button>
+    </div>
+  </div>
+</section>
+
+<!-- ECRÃ 4: SORTE -->
+<section id="screen-luck" class="screen">
+  <div class="card">
+    <h2>🎲 Jogo da Sorte</h2>
+    <p class="subtitle">
+      Cada um tira um papel. Se dois tiverem o mesmo número... formam par!
+    </p>
+
+    <div id="luckList" class="luck-list"></div>
+    <button id="btnDraw" class="btn primary big">🎲 Tirar papel</button>
+  </div>
+</section>
+
+<!-- ECRÃ 5: FIM -->
+<section id="screen-end" class="screen">
+  <div class="card">
+    <h2>💞 Resultado</h2>
+    <div id="endContent"></div>
+  </div>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
